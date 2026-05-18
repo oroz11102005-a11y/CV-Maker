@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ky">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Maker KG — Заманбап резюме түзүүчү сайт</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#1d4ed8;
+      --bg3:#06b6d4;
+      --card:rgba(255,255,255,.14);
+      --card-strong:rgba(255,255,255,.22);
+      --text:#0f172a;
+      --muted:#64748b;
+      --primary:#2563eb;
+      --primary-dark:#1e40af;
+      --accent:#06b6d4;
+      --success:#16a34a;
+      --danger:#ef4444;
+      --paper:#ffffff;
+      --line:#e2e8f0;
+      --shadow:0 24px 80px rgba(15,23,42,.22);
+    }
+
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',Arial,sans-serif;}
+    html{scroll-behavior:smooth;}
+    body{
+      min-height:100vh;
+      color:white;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(6,182,212,.35), transparent 30%),
+        radial-gradient(circle at 90% 0%, rgba(59,130,246,.38), transparent 32%),
+        linear-gradient(135deg,var(--bg1),var(--bg2) 55%,var(--bg3));
+      overflow-x:hidden;
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      background-image:linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px, transparent 1px);
+      background-size:42px 42px;
+      pointer-events:none;
+      mask-image:linear-gradient(to bottom, black, transparent 88%);
+    }
+
+    .nav{
+      width:min(1180px,92%);
+      margin:22px auto 0;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:18px;
+      padding:14px 18px;
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.18);
+      backdrop-filter:blur(18px);
+      border-radius:22px;
+      box-shadow:0 14px 40px rgba(0,0,0,.16);
+      position:relative;
+      z-index:5;
+    }
+
+    .brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.2px;}
+    .brand-icon{
+      width:42px;height:42px;border-radius:14px;
+      display:grid;place-items:center;
+      background:linear-gradient(135deg,#fff,#bfdbfe);
+      color:var(--primary-dark);
+      box-shadow:0 10px 28px rgba(255,255,255,.18);
+    }
+    .nav-links{display:flex;gap:18px;align-items:center;}
+    .nav-links a{color:rgba(255,255,255,.86);text-decoration:none;font-weight:600;font-size:14px;}
+    .nav-links a:hover{color:white;}
+
+    .hero{
+      width:min(1180px,92%);
+      margin:0 auto;
+      padding:58px 0 32px;
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:34px;
+      align-items:center;
+      position:relative;
+      z-index:2;
+    }
+
+    .badge{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:9px 14px;
+      border-radius:999px;
+      background:rgba(255,255,255,.14);
+      border:1px solid rgba(255,255,255,.18);
+      font-weight:700;
+      color:#e0f2fe;
+      margin-bottom:18px;
+    }
+
+    .hero h1{
+      font-size:clamp(38px,6vw,76px);
+      line-height:.98;
+      letter-spacing:-2px;
+      font-weight:900;
+      margin-bottom:18px;
+    }
+
+    .hero h1 span{
+      background:linear-gradient(90deg,#fff,#bae6fd,#93c5fd);
+      -webkit-background-clip:text;
+      background-clip:text;
+      color:transparent;
+    }
+
+    .hero p{
+      max-width:680px;
+      color:rgba(255,255,255,.84);
+      font-size:18px;
+      line-height:1.7;
+      margin-bottom:26px;
+    }
+
+    .hero-actions{display:flex;gap:14px;flex-wrap:wrap;}
+    .btn{
+      border:none;
+      border-radius:16px;
+      padding:14px 18px;
+      font-weight:800;
+      cursor:pointer;
+      transition:.25s ease;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      text-decoration:none;
+      font-size:15px;
+    }
+    .btn-primary{background:white;color:var(--primary-dark);box-shadow:0 18px 35px rgba(255,255,255,.18);}
+    .btn-soft{background:rgba(255,255,255,.13);color:white;border:1px solid rgba(255,255,255,.2);}
+    .btn:hover{transform:translateY(-3px);}
+
+    .hero-card{
+      padding:22px;
+      border-radius:30px;
+      background:rgba(255,255,255,.12);
+      border:1px solid rgba(255,255,255,.18);
+      backdrop-filter:blur(20px);
+      box-shadow:var(--shadow);
+      transform:rotate(1.5deg);
+    }
+    .mini-cv{background:white;color:var(--text);border-radius:24px;overflow:hidden;}
+    .mini-top{background:linear-gradient(135deg,var(--primary),var(--accent));padding:26px;text-align:center;color:white;}
+    .mini-avatar{width:82px;height:82px;margin:0 auto 12px;border-radius:50%;background:rgba(255,255,255,.3);border:4px solid white;display:grid;place-items:center;font-size:34px;}
+    .mini-line{height:10px;background:#e2e8f0;border-radius:999px;margin:12px 26px;}
+    .mini-line.short{width:55%;}
+    .mini-section{padding:16px 24px;border-bottom:1px solid #edf2f7;}
+
+    .stats{
+      width:min(1180px,92%);
+      margin:0 auto 34px;
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:16px;
+      position:relative;
+      z-index:2;
+    }
+    .stat{padding:18px;border-radius:22px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(16px);}
+    .stat b{display:block;font-size:28px;margin-bottom:4px;}
+    .stat span{color:rgba(255,255,255,.78);font-size:14px;}
+
+    .main{
+      width:min(1180px,92%);
+      margin:0 auto 56px;
+      display:grid;
+      grid-template-columns:420px 1fr;
+      gap:28px;
+      align-items:start;
+      position:relative;
+      z-index:2;
+    }
+
+    .panel{
+      background:rgba(255,255,255,.13);
+      border:1px solid rgba(255,255,255,.18);
+      border-radius:28px;
+      padding:22px;
+      backdrop-filter:blur(18px);
+      box-shadow:var(--shadow);
+    }
+    .panel h2{font-size:24px;margin-bottom:8px;}
+    .panel .hint{color:rgba(255,255,255,.76);font-size:14px;line-height:1.6;margin-bottom:20px;}
+
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px;}
+    .tab-btn{padding:11px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.1);color:white;font-weight:800;cursor:pointer;}
+    .tab-btn.active{background:white;color:var(--primary-dark);}
+
+    .form-grid{display:grid;gap:13px;}
+    .field label{display:block;font-size:13px;font-weight:800;margin-bottom:7px;color:rgba(255,255,255,.9);}
+    input,textarea,select{
+      width:100%;
+      padding:13px 14px;
+      border:none;
+      outline:none;
+      border-radius:15px;
+      background:rgba(255,255,255,.94);
+      color:var(--text);
+      font-size:14px;
+      box-shadow:inset 0 0 0 1px rgba(15,23,42,.05);
+    }
+    textarea{min-height:88px;resize:vertical;line-height:1.55;}
+    input[type=file]{background:rgba(255,255,255,.14);color:white;border:1px dashed rgba(255,255,255,.35);}
+
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+    .tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+    .tools .btn{width:100%;}
+    .btn-blue{background:linear-gradient(135deg,#2563eb,#06b6d4);color:white;}
+    .btn-red{background:linear-gradient(135deg,#ef4444,#f97316);color:white;}
+    .btn-green{background:linear-gradient(135deg,#16a34a,#22c55e);color:white;}
+    .btn-dark{background:#0f172a;color:white;}
+
+    .cv-wrap{position:sticky;top:20px;}
+    .cv-actions{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+    .cv-actions .btn{padding:12px 15px;}
+
+    #cv{
+      width:100%;
+      max-width:760px;
+      margin:0 auto;
+      background:var(--paper);
+      color:var(--text);
+      border-radius:26px;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+
+    .cv-template-modern .cv-head{
+      display:grid;
+      grid-template-columns:170px 1fr;
+      gap:22px;
+      padding:32px;
+      background:linear-gradient(135deg,var(--primary),var(--accent));
+      color:white;
+      align-items:center;
+    }
+    .photo{
+      width:148px;height:148px;border-radius:28px;object-fit:cover;
+      background:rgba(255,255,255,.22);
+      border:5px solid rgba(255,255,255,.85);
+      display:block;
+    }
+    .photo-placeholder{width:148px;height:148px;border-radius:28px;background:rgba(255,255,255,.24);border:5px solid rgba(255,255,255,.85);display:grid;place-items:center;font-size:50px;}
+    .cv-name{font-size:38px;line-height:1.05;font-weight:900;letter-spacing:-1px;margin-bottom:8px;}
+    .cv-job{font-size:18px;font-weight:700;opacity:.92;margin-bottom:16px;}
+    .contact-row{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;}
+    .contact-pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.16);padding:8px 10px;border-radius:999px;}
+
+    .cv-body{display:grid;grid-template-columns:1fr 1.15fr;gap:0;}
+    .cv-side{background:#f8fafc;padding:28px;border-right:1px solid var(--line);}
+    .cv-content{padding:28px;}
+    .cv-section{margin-bottom:22px;break-inside:avoid;}
+    .cv-section:last-child{margin-bottom:0;}
+    .cv-section h3{font-size:15px;text-transform:uppercase;letter-spacing:.8px;color:var(--primary-dark);margin-bottom:10px;display:flex;align-items:center;gap:9px;}
+    .cv-section p,.cv-section li{font-size:14px;line-height:1.65;color:#334155;white-space:pre-wrap;}
+    .skill-list{display:flex;flex-wrap:wrap;gap:8px;}
+    .skill{background:#dbeafe;color:#1e3a8a;padding:7px 10px;border-radius:999px;font-size:13px;font-weight:700;}
+    .award-img{width:100%;border-radius:18px;margin-top:10px;display:none;border:1px solid var(--line);}
+
+    .cv-template-classic .cv-head{background:#111827;color:white;padding:34px;text-align:left;display:flex;gap:22px;align-items:center;}
+    .cv-template-classic .photo,.cv-template-classic .photo-placeholder{border-radius:50%;}
+    .cv-template-classic .cv-body{grid-template-columns:1fr;}
+    .cv-template-classic .cv-side{background:white;border-right:none;border-bottom:1px solid var(--line);display:grid;grid-template-columns:repeat(2,1fr);gap:18px;}
+    .cv-template-classic .cv-content{padding:30px 34px;}
+
+    .cv-template-creative .cv-head{background:linear-gradient(135deg,#7c3aed,#ec4899);padding:34px;color:white;text-align:center;display:block;}
+    .cv-template-creative .photo,.cv-template-creative .photo-placeholder{border-radius:50%;margin:0 auto 15px;}
+    .cv-template-creative .contact-row{justify-content:center;}
+    .cv-template-creative .cv-body{grid-template-columns:1fr 1fr;}
+    .cv-template-creative .cv-section h3{color:#be185d;}
+    .cv-template-creative .skill{background:#fce7f3;color:#9d174d;}
+
+    .footer{text-align:center;color:rgba(255,255,255,.72);padding:0 20px 34px;position:relative;z-index:2;}
+
+    @media(max-width:1020px){
+      .hero,.main{grid-template-columns:1fr;}
+      .hero-card{max-width:520px;transform:none;}
+      .cv-wrap{position:static;}
+      .stats{grid-template-columns:1fr;}
+    }
+    @media(max-width:640px){
+      .nav{align-items:flex-start;}
+      .nav-links{display:none;}
+      .two,.tools{grid-template-columns:1fr;}
+      .cv-template-modern .cv-head,.cv-template-classic .cv-head{grid-template-columns:1fr;text-align:center;justify-items:center;}
+      .cv-body,.cv-template-creative .cv-body{grid-template-columns:1fr;}
+      .cv-side{border-right:none;border-bottom:1px solid var(--line);}
+      .cv-template-classic .cv-side{grid-template-columns:1fr;}
+      .cv-name{font-size:30px;}
+      .hero h1{letter-spacing:-1px;}
+    }
+
+    @media print{
+      body{background:white;}
+      .nav,.hero,.stats,.panel,.cv-actions,.footer{display:none!important;}
+      .main{display:block;width:100%;margin:0;}
+      #cv{box-shadow:none;border-radius:0;max-width:none;}
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="brand">
+      <div class="brand-icon"><i class="fa-solid fa-file-lines"></i></div>
+      <span>CV Maker KG</span>
+    </div>
+    <div class="nav-links">
+      <a href="#form">Маалымат</a>
+      <a href="#cv">Көрүү</a>
+      <a href="#download">PDF</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div>
+      <div class="badge"><i class="fa-solid fa-bolt"></i> Кыргызча резюме түзүүчү сайт</div>
+      <h1>Профессионал <span>CV/резюме</span> бир нече мүнөттө</h1>
+      <p>Маалыматтарды киргизиңиз, дизайн тандаңыз, сүрөт кошуңуз жана даяр резюмени PDF форматында жүктөп алыңыз. Бардыгы бир баракта, жөнөкөй жана ыңгайлуу.</p>
+      <div class="hero-actions">
+        <a href="#form" class="btn btn-primary"><i class="fa-solid fa-pen-to-square"></i> CV түзүүнү баштоо</a>
+        <a href="#cv" class="btn btn-soft"><i class="fa-solid fa-eye"></i> Алдын ала көрүү</a>
+      </div>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="mini-cv">
+        <div class="mini-top">
+          <div class="mini-avatar"><i class="fa-solid fa-user"></i></div>
+          <h3>Аты-жөнүңүз</h3>
+          <p>Кесибиңиз</p>
+        </div>
+        <div class="mini-section"><div class="mini-line"></div><div class="mini-line short"></div></div>
+        <div class="mini-section"><div class="mini-line"></div><div class="mini-line"></div><div class="mini-line short"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="stat"><b>3</b><span>Даяр дизайн шаблону</span></div>
+    <div class="stat"><b>PDF</b><span>Бир баскыч менен жүктөө</span></div>
+    <div class="stat"><b>Live</b><span>Жазган сайын автоматтык жаңыланат</span></div>
+  </section>
+
+  <main class="main">
+    <section class="panel" id="form">
+      <h2>📋 Маалымат киргизүү</h2>
+      <p class="hint">Бош жерлер калса, сайт автоматтык түрдө үлгү тексттерди көрсөтөт. Кааласаңыз «Үлгү толтуруу» баскычын басыңыз.</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-template="modern">Modern</button>
+        <button class="tab-btn" data-template="classic">Classic</button>
+        <button class="tab-btn" data-template="creative">Creative</button>
+      </div>
+
+      <div class="form-grid">
+        <div class="field"><label>👤 Профиль сүрөтү</label><input type="file" id="profileImage" accept="image/*"></div>
+        <div class="two">
+          <div class="field"><label>Аты-жөнү</label><input type="text" id="name" placeholder="Мисалы: Ороз Жакыпжанов"></div>
+          <div class="field"><label>Кесиби / адистиги</label><input type="text" id="job" placeholder="Мисалы: Frontend developer"></div>
+        </div>
+        <div class="two">
+          <div class="field"><label>Телефон</label><input type="text" id="phone" placeholder="+996 XXX XXX XXX"></div>
+          <div class="field"><label>Email</label><input type="email" id="email" placeholder="example@gmail.com"></div>
+        </div>
+        <div class="field"><label>Дарек</label><input type="text" id="address" placeholder="Ош / Бишкек, Кыргызстан"></div>
+        <div class="field"><label>Мен жөнүндө</label><textarea id="about" placeholder="Өзүңүз тууралуу кыскача жазыңыз..."></textarea></div>
+        <div class="field"><label>Билими</label><textarea id="education" placeholder="Окуу жайы, факультет, жылдар..."></textarea></div>
+        <div class="field"><label>Иш тажрыйбасы / ишмердүүлүгү</label><textarea id="activity" placeholder="Иштеген жерлериңиз, долбоорлоруңуз, милдеттериңиз..."></textarea></div>
+        <div class="field"><label>Көндүмдөр</label><textarea id="skills" placeholder="HTML, CSS, JavaScript, Word, Excel..."></textarea></div>
+        <div class="field"><label>Тилдер</label><textarea id="languages" placeholder="Кыргыз тили — эне тил, Орус тили — жакшы, Англис тили — баштапкы..."></textarea></div>
+        <div class="field"><label>Сыйлыктар / сертификаттар</label><textarea id="awards" placeholder="Олимпиада, сертификат, курс, жетишкендиктер..."></textarea></div>
+        <div class="field"><label>🏆 Сыйлыктын же сертификаттын сүрөтү</label><input type="file" id="awardImage" accept="image/*"></div>
+      </div>
+
+      <div class="tools" id="download">
+        <button class="btn btn-blue" onclick="fillExample()"><i class="fa-solid fa-wand-magic-sparkles"></i> Үлгү толтуруу</button>
+        <button class="btn btn-green" onclick="downloadPDF()"><i class="fa-solid fa-file-pdf"></i> PDF жүктөө</button>
+        <button class="btn btn-dark" onclick="window.print()"><i class="fa-solid fa-print"></i> Басып чыгаруу</button>
+        <button class="btn btn-red" onclick="clearForm()"><i class="fa-solid fa-trash"></i> Тазалоо</button>
+      </div>
+    </section>
+
+    <section class="cv-wrap">
+      <div class="cv-actions">
+        <button class="btn btn-primary" onclick="downloadPDF()"><i class="fa-solid fa-download"></i> PDF сактоо</button>
+        <button class="btn btn-soft" onclick="fillExample()"><i class="fa-solid fa-star"></i> Даяр үлгү</button>
+      </div>
+
+      <article id="cv" class="cv-template-modern">
+        <header class="cv-head">
+          <div id="photoBox" class="photo-placeholder"><i class="fa-solid fa-user"></i></div>
+          <div>
+            <h1 class="cv-name" id="previewName">Сиздин атыңыз</h1>
+            <p class="cv-job" id="previewJob">Адистигиңиз</p>
+            <div class="contact-row">
+              <span class="contact-pill"><i class="fa-solid fa-phone"></i><span id="previewPhone">+996 XXX XXX XXX</span></span>
+              <span class="contact-pill"><i class="fa-solid fa-envelope"></i><span id="previewEmail">example@gmail.com</span></span>
+              <span class="contact-pill"><i class="fa-solid fa-location-dot"></i><span id="previewAddress">Кыргызстан</span></span>
+            </div>
+          </div>
+        </header>
+
+        <div class="cv-body">
+          <aside class="cv-side">
+            <section class="cv-section">
+              <h3><i class="fa-solid fa-user-check"></i> Мен жөнүндө</h3>
+              <p id="previewAbout">Бул бөлүккө өзүңүз тууралуу кыскача маалымат жазылат.</p>
+            </section>
+            <section class="cv-section">
+              <h3><i class="fa-solid fa-code"></i> Көндүмдөр</h3>
+              <div id="previewSkills" class="skill-list"></div>
+            </section>
+            <section class="cv-section">
+              <h3><i class="fa-solid fa-language"></i> Тилдер</h3>
+              <p id="previewLanguages">Кыргыз тили, орус тили, англис тили</p>
+            </section>
+          </aside>
+
+          <div class="cv-content">
+            <section class="cv-section">
+              <h3><i class="fa-solid fa-graduation-cap"></i> Билими</h3>
+              <p id="previewEducation">Окуу жайыңыз жана билимиңиз тууралуу маалымат.</p>
+            </section>
+            <section class="cv-section">
+              <h3><i class="fa-solid fa-briefcase"></i> Иш тажрыйбасы</h3>
+              <p id="previewActivity">Иш тажрыйбаңыз, долбоорлоруңуз жана милдеттериңиз.</p>
+            </section>
+            <section class="cv-section">
+              <h3><i class="fa-solid fa-trophy"></i> Сыйлыктар</h3>
+              <p id="previewAwards">Сыйлыктарыңыз, сертификаттарыңыз жана жетишкендиктериңиз.</p>
+              <img id="previewImage" class="award-img" src="" alt="Сыйлыктын сүрөтү">
+            </section>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">© 2026 CV Maker KG. Заманбап, жөнөкөй жана кыргызча резюме түзүүчү сайт.</footer>
+
+  <script>
+    const fields = ["name","job","phone","email","address","about","education","activity","skills","languages","awards"];
+    const defaults = {
+      name:"Сиздин атыңыз",
+      job:"Адистигиңиз",
+      phone:"+996 XXX XXX XXX",
+      email:"example@gmail.com",
+      address:"Кыргызстан",
+      about:"Бул бөлүккө өзүңүз тууралуу кыскача маалымат жазылат.",
+      education:"Окуу жайыңыз жана билимиңиз тууралуу маалымат.",
+      activity:"Иш тажрыйбаңыз, долбоорлоруңуз жана милдеттериңиз.",
+      skills:"HTML, CSS, JavaScript, MS Word, Excel",
+      languages:"Кыргыз тили — эне тил\nОрус тили — жакшы\nАнглис тили — баштапкы",
+      awards:"Сыйлыктарыңыз, сертификаттарыңыз жана жетишкендиктериңиз."
+    };
+
+    function value(id){ return document.getElementById(id).value.trim() || defaults[id]; }
+
+    function updateCV(){
+      document.getElementById("previewName").innerText = value("name");
+      document.getElementById("previewJob").innerText = value("job");
+      document.getElementById("previewPhone").innerText = value("phone");
+      document.getElementById("previewEmail").innerText = value("email");
+      document.getElementById("previewAddress").innerText = value("address");
+      document.getElementById("previewAbout").innerText = value("about");
+      document.getElementById("previewEducation").innerText = value("education");
+      document.getElementById("previewActivity").innerText = value("activity");
+      document.getElementById("previewLanguages").innerText = value("languages");
+      document.getElementById("previewAwards").innerText = value("awards");
+
+      const skillsBox = document.getElementById("previewSkills");
+      skillsBox.innerHTML = "";
+      value("skills").split(/[,.\n]/).map(s => s.trim()).filter(Boolean).forEach(skill => {
+        const span = document.createElement("span");
+        span.className = "skill";
+        span.innerText = skill;
+        skillsBox.appendChild(span);
+      });
+    }
+
+    fields.forEach(id => document.getElementById(id).addEventListener("input", updateCV));
+
+    document.getElementById("profileImage").addEventListener("change", function(){
+      const file = this.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById("photoBox").outerHTML = `<img id="photoBox" class="photo" src="${e.target.result}" alt="Профиль сүрөтү">`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("awardImage").addEventListener("change", function(){
+      const file = this.files[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const image = document.getElementById("previewImage");
+        image.src = e.target.result;
+        image.style.display = "block";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const cv = document.getElementById("cv");
+        cv.className = "cv-template-" + btn.dataset.template;
+      });
+    });
+
+    function fillExample(){
+      const example = {
+        name:"Ороз Жакыпжанов",
+        job:"Frontend Developer / Информатика мугалими",
+        phone:"+996 700 123 456",
+        email:"oroz@example.com",
+        address:"Ош шаары, Кыргызстан",
+        about:"Жоопкерчиликтүү, чыгармачыл жана санариптик технологияларга кызыккан адисмин. Веб-сайт түзүү, окуу материалдарын даярдоо жана санариптик баалоо системалары менен иштөөгө кызыгам.",
+        education:"Ош мамлекеттик педагогикалык университети\nИнформатика багыты\n2022–2026",
+        activity:"• HTML, CSS жана JavaScript менен веб-сайттарды түзүү\n• Онлайн тест жана баалоо системаларын иштеп чыгуу\n• Окуучулар үчүн интерактивдүү тапшырмаларды даярдоо\n• Командалык долбоорлордо иштөө",
+        skills:"HTML, CSS, JavaScript, Canva, Word, Excel, PowerPoint, Figma",
+        languages:"Кыргыз тили — эне тил\nОрус тили — жакшы\nАнглис тили — баштапкы",
+        awards:"• Математикалык олимпиадага катышуу сертификаты\n• Веб-дизайн боюнча практикалык долбоор\n• Санариптик билим берүү боюнча изилдөө иши"
+      };
+      Object.entries(example).forEach(([id,val]) => document.getElementById(id).value = val);
+      updateCV();
+    }
+
+    function clearForm(){
+      fields.forEach(id => document.getElementById(id).value = "");
+      document.getElementById("profileImage").value = "";
+      document.getElementById("awardImage").value = "";
+      const old = document.getElementById("photoBox");
+      old.outerHTML = `<div id="photoBox" class="photo-placeholder"><i class="fa-solid fa-user"></i></div>`;
+      const award = document.getElementById("previewImage");
+      award.src = "";
+      award.style.display = "none";
+      updateCV();
+    }
+
+    function downloadPDF(){
+      updateCV();
+      const element = document.getElementById("cv");
+      const opt = {
+        margin: 0,
+        filename: (value("name").replace(/\s+/g,"-") || "CV") + ".pdf",
+        image: { type: "jpeg", quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+      };
+      html2pdf().set(opt).from(element).save();
+    }
+
+    updateCV();
+  </script>
+</body>
+</html>
